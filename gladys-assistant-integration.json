@@ -1,0 +1,1992 @@
+{
+  "manifest_version": 1,
+  "type": "device",
+  "name": "HSL Helsinki",
+  "description": {
+    "en": "Helsinki region public transport (HSL) and Finland: real-time departures, delays and disruptions.",
+    "fr": "Transports de la région d’Helsinki (HSL) et de Finlande : départs en temps réel, retards, incidents.",
+    "de": "Nahverkehr der Region Helsinki (HSL) und Finnlands: Abfahrten in Echtzeit, Verspätungen, Störungen.",
+    "es": "Transporte de Helsinki (HSL) y de Finlandia: salidas en tiempo real, retrasos e incidencias."
+  },
+  "version": "0.1.0",
+  "docker_image": "ghcr.io/william-de71/gladys-hsl-helsinki:0.1.0",
+  "gladys_version": ">=5.3.0",
+  "categories": ["transport"],
+  "keywords": [
+    "hsl",
+    "helsinki",
+    "helsingfors",
+    "digitransit",
+    "espoo",
+    "vantaa",
+    "waltti",
+    "tampere",
+    "turku",
+    "finland"
+  ],
+  "countries": ["FI", "EE"],
+  "cover_image": "https://raw.githubusercontent.com/William-De71/gladys-hsl-helsinki/main/cover.jpg",
+  "transports": ["cloud"],
+  "config_schema": [
+    {
+      "key": "intro",
+      "type": "section",
+      "label": {
+        "en": "Digitransit API key",
+        "fr": "Clé de l’API Digitransit",
+        "de": "Schlüssel der Digitransit-API",
+        "es": "Clave de la API de Digitransit"
+      },
+      "description": {
+        "en": "The departures, delays, cancellations and disruptions come from the official Digitransit API (HSL, Fintraffic, Waltti), in real time. It asks for a free subscription key: create an account on the Digitransit API portal, subscribe to the \"Developer\" product (a short questionnaire), then copy the primary key from the Profile tab (\"Show\"). Data © Digitransit, CC BY 4.0.",
+        "fr": "Les départs, retards, suppressions et perturbations viennent de l’API officielle Digitransit (HSL, Fintraffic, Waltti), en temps réel. Elle demande une clé d’abonnement gratuite : créez un compte sur le portail de l’API Digitransit, abonnez-vous au produit « Developer » (un court questionnaire), puis copiez la clé principale depuis l’onglet Profile (« Show »). Données © Digitransit, CC BY 4.0.",
+        "de": "Abfahrten, Verspätungen, Ausfälle und Störungen stammen aus der offiziellen Digitransit-API (HSL, Fintraffic, Waltti), in Echtzeit. Sie verlangt einen kostenlosen Abonnementschlüssel: Lege ein Konto im Digitransit-API-Portal an, abonniere das Produkt „Developer“ (ein kurzer Fragebogen) und kopiere dann den Primärschlüssel im Tab Profile („Show“). Daten © Digitransit, CC BY 4.0.",
+        "es": "Las salidas, retrasos, cancelaciones e incidencias vienen de la API oficial de Digitransit (HSL, Fintraffic, Waltti), en tiempo real. Pide una clave de suscripción gratuita: crea una cuenta en el portal de la API de Digitransit, suscríbete al producto «Developer» (un breve cuestionario) y copia la clave principal desde la pestaña Profile («Show»). Datos © Digitransit, CC BY 4.0."
+      },
+      "links": [
+        {
+          "url": "https://portal-api.digitransit.fi/",
+          "label": {
+            "en": "Digitransit API portal (key)",
+            "fr": "Portail de l’API Digitransit (clé)",
+            "de": "Digitransit-API-Portal (Schlüssel)",
+            "es": "Portal de la API de Digitransit (clave)"
+          }
+        },
+        {
+          "url": "https://digitransit.fi/en/developers/api-registration/",
+          "label": {
+            "en": "How to get a key",
+            "fr": "Obtenir une clé",
+            "de": "Einen Schlüssel erhalten",
+            "es": "Obtener una clave"
+          }
+        }
+      ]
+    },
+    {
+      "key": "api_key",
+      "type": "secret",
+      "label": {
+        "en": "Subscription key",
+        "fr": "Clé d’abonnement",
+        "de": "Abonnementschlüssel",
+        "es": "Clave de suscripción"
+      },
+      "description": {
+        "en": "The primary key of your Digitransit subscription. Never written to the logs.",
+        "fr": "La clé principale de votre abonnement Digitransit. Jamais écrite dans les journaux.",
+        "de": "Der Primärschlüssel deines Digitransit-Abonnements. Wird nie in die Protokolle geschrieben.",
+        "es": "La clave principal de tu suscripción a Digitransit. Nunca se escribe en los registros."
+      },
+      "required": true
+    },
+    {
+      "key": "region",
+      "type": "select",
+      "label": {
+        "en": "Region",
+        "fr": "Région",
+        "de": "Region",
+        "es": "Región"
+      },
+      "description": {
+        "en": "The Digitransit region of your stops. HSL: Helsinki, Espoo, Vantaa and the region. Waltti: Tampere, Turku, Oulu, Jyväskylä, Kuopio, Lahti and the other Waltti cities. Finland: the whole country and Estonia (long-distance trains and coaches too).",
+        "fr": "La région Digitransit de vos arrêts. HSL : Helsinki, Espoo, Vantaa et la région. Waltti : Tampere, Turku, Oulu, Jyväskylä, Kuopio, Lahti et les autres villes Waltti. Finlande : tout le pays et l’Estonie (trains grandes lignes et cars compris).",
+        "de": "Die Digitransit-Region deiner Haltestellen. HSL: Helsinki, Espoo, Vantaa und Umgebung. Waltti: Tampere, Turku, Oulu, Jyväskylä, Kuopio, Lahti und die anderen Waltti-Städte. Finnland: das ganze Land und Estland (auch Fernzüge und Fernbusse).",
+        "es": "La región de Digitransit de tus paradas. HSL: Helsinki, Espoo, Vantaa y la región. Waltti: Tampere, Turku, Oulu, Jyväskylä, Kuopio, Lahti y las demás ciudades Waltti. Finlandia: todo el país y Estonia (también trenes de larga distancia y autocares)."
+      },
+      "options": [
+        {
+          "value": "hsl",
+          "label": {
+            "en": "HSL (Helsinki region)",
+            "fr": "HSL (région d’Helsinki)",
+            "de": "HSL (Region Helsinki)",
+            "es": "HSL (región de Helsinki)"
+          }
+        },
+        {
+          "value": "waltti",
+          "label": {
+            "en": "Waltti cities",
+            "fr": "Villes Waltti",
+            "de": "Waltti-Städte",
+            "es": "Ciudades Waltti"
+          }
+        },
+        {
+          "value": "finland",
+          "label": {
+            "en": "Finland and Estonia",
+            "fr": "Finlande et Estonie",
+            "de": "Finnland und Estland",
+            "es": "Finlandia y Estonia"
+          }
+        },
+        {
+          "value": "varely",
+          "label": {
+            "en": "Southwest Finland (Varely)",
+            "fr": "Finlande du Sud-Ouest (Varely)",
+            "de": "Südwestfinnland (Varely)",
+            "es": "Suroeste de Finlandia (Varely)"
+          }
+        }
+      ],
+      "default": "hsl",
+      "required": false
+    },
+    {
+      "key": "data_language",
+      "type": "select",
+      "label": {
+        "en": "Language of the data",
+        "fr": "Langue des données",
+        "de": "Sprache der Daten",
+        "es": "Idioma de los datos"
+      },
+      "description": {
+        "en": "Language of the stop names and the disruption messages, when the operator translates them (otherwise Finnish).",
+        "fr": "Langue des noms d’arrêts et des messages de perturbation, quand l’exploitant les traduit (sinon le finnois).",
+        "de": "Sprache der Haltestellennamen und Störungsmeldungen, wenn der Betreiber sie übersetzt (sonst Finnisch).",
+        "es": "Idioma de los nombres de las paradas y de los avisos de incidencias, cuando el operador los traduce (si no, finés)."
+      },
+      "options": [
+        {
+          "value": "en",
+          "label": {
+            "en": "English",
+            "fr": "Anglais",
+            "de": "Englisch",
+            "es": "Inglés"
+          }
+        },
+        {
+          "value": "fi",
+          "label": {
+            "en": "Finnish (suomi)",
+            "fr": "Finnois (suomi)",
+            "de": "Finnisch (suomi)",
+            "es": "Finés (suomi)"
+          }
+        },
+        {
+          "value": "sv",
+          "label": {
+            "en": "Swedish (svenska)",
+            "fr": "Suédois (svenska)",
+            "de": "Schwedisch (svenska)",
+            "es": "Sueco (svenska)"
+          }
+        }
+      ],
+      "default": "en",
+      "required": false
+    },
+    {
+      "key": "stop_1_section",
+      "type": "section",
+      "label": {
+        "en": "Stop 1",
+        "fr": "Arrêt 1",
+        "de": "Haltestelle 1",
+        "es": "Parada 1"
+      },
+      "description": {
+        "en": "The stop where you board: its next departures are read in real time. Type its name (\"Kamppi\", \"Rautatientori\": a station takes all its platforms), the code on its sign (\"H1234\") or its id given by the \"Find a stop\" button (\"HSL:1040129\"). The line keeps only its departures (\"550\", \"M1\", \"4\", \"I\", or \"metro\", \"tram\", \"bus\", \"train\", \"ferry\" for a whole mode). The direction keeps only the destinations holding these words (\"Itäkeskus\", \"Itäkeskus | Vuosaari\").",
+        "fr": "L’arrêt où vous montez : ses prochains départs sont lus en temps réel. Saisissez son nom (« Kamppi », « Rautatientori » : une gare prend tous ses quais), le code de son panneau (« H1234 ») ou son identifiant donné par le bouton « Chercher un arrêt » (« HSL:1040129 »). La ligne ne garde que ses départs (« 550 », « M1 », « 4 », « I », ou « metro », « tram », « bus », « train », « ferry » pour tout un mode). La direction ne garde que les destinations contenant ces mots (« Itäkeskus », « Itäkeskus | Vuosaari »).",
+        "de": "Die Haltestelle, an der du einsteigst: Ihre nächsten Abfahrten werden in Echtzeit gelesen. Gib ihren Namen ein („Kamppi“, „Rautatientori“: ein Bahnhof umfasst alle Steige), den Code auf ihrem Schild („H1234“) oder ihre Kennung aus „Haltestelle suchen“ („HSL:1040129“). Die Linie behält nur deren Abfahrten („550“, „M1“, „4“, „I“ oder „metro“, „tram“, „bus“, „train“, „ferry“ für ein ganzes Verkehrsmittel). Die Richtung behält nur Ziele mit diesen Wörtern („Itäkeskus“, „Itäkeskus | Vuosaari“).",
+        "es": "La parada donde subes: sus próximas salidas se leen en tiempo real. Escribe su nombre («Kamppi», «Rautatientori»: una estación toma todos sus andenes), el código de su cartel («H1234») o su identificador dado por el botón «Buscar una parada» («HSL:1040129»). La línea solo conserva sus salidas («550», «M1», «4», «I», o «metro», «tram», «bus», «train», «ferry» para todo un modo). La dirección solo conserva los destinos que contienen estas palabras («Itäkeskus», «Itäkeskus | Vuosaari»)."
+      }
+    },
+    {
+      "key": "stop_1",
+      "type": "string",
+      "label": {
+        "en": "Stop",
+        "fr": "Arrêt",
+        "de": "Haltestelle",
+        "es": "Parada"
+      },
+      "placeholder": {
+        "en": "Kamppi",
+        "fr": "Kamppi",
+        "de": "Kamppi",
+        "es": "Kamppi"
+      },
+      "required": false
+    },
+    {
+      "key": "stop_1_line",
+      "type": "string",
+      "label": {
+        "en": "Line",
+        "fr": "Ligne",
+        "de": "Linie",
+        "es": "Línea"
+      },
+      "description": {
+        "en": "Empty for every line.",
+        "fr": "Vide pour toutes les lignes.",
+        "de": "Leer für alle Linien.",
+        "es": "Vacío para todas las líneas."
+      },
+      "placeholder": {
+        "en": "550",
+        "fr": "550",
+        "de": "550",
+        "es": "550"
+      },
+      "required": false
+    },
+    {
+      "key": "stop_1_direction",
+      "type": "string",
+      "label": {
+        "en": "Direction",
+        "fr": "Direction",
+        "de": "Richtung",
+        "es": "Dirección"
+      },
+      "description": {
+        "en": "Words of the destination. Empty for both directions.",
+        "fr": "Des mots de la destination. Vide pour les deux sens.",
+        "de": "Wörter des Ziels. Leer für beide Richtungen.",
+        "es": "Palabras del destino. Vacío para ambos sentidos."
+      },
+      "placeholder": {
+        "en": "Itäkeskus",
+        "fr": "Itäkeskus",
+        "de": "Itäkeskus",
+        "es": "Itäkeskus"
+      },
+      "required": false
+    },
+    {
+      "key": "stop_2_section",
+      "type": "section",
+      "label": {
+        "en": "Stop 2",
+        "fr": "Arrêt 2",
+        "de": "Haltestelle 2",
+        "es": "Parada 2"
+      }
+    },
+    {
+      "key": "stop_2",
+      "type": "string",
+      "label": {
+        "en": "Stop",
+        "fr": "Arrêt",
+        "de": "Haltestelle",
+        "es": "Parada"
+      },
+      "placeholder": {
+        "en": "Rautatientori",
+        "fr": "Rautatientori",
+        "de": "Rautatientori",
+        "es": "Rautatientori"
+      },
+      "required": false
+    },
+    {
+      "key": "stop_2_line",
+      "type": "string",
+      "label": {
+        "en": "Line",
+        "fr": "Ligne",
+        "de": "Linie",
+        "es": "Línea"
+      },
+      "description": {
+        "en": "Empty for every line.",
+        "fr": "Vide pour toutes les lignes.",
+        "de": "Leer für alle Linien.",
+        "es": "Vacío para todas las líneas."
+      },
+      "placeholder": {
+        "en": "M1",
+        "fr": "M1",
+        "de": "M1",
+        "es": "M1"
+      },
+      "required": false
+    },
+    {
+      "key": "stop_2_direction",
+      "type": "string",
+      "label": {
+        "en": "Direction",
+        "fr": "Direction",
+        "de": "Richtung",
+        "es": "Dirección"
+      },
+      "description": {
+        "en": "Words of the destination. Empty for both directions.",
+        "fr": "Des mots de la destination. Vide pour les deux sens.",
+        "de": "Wörter des Ziels. Leer für beide Richtungen.",
+        "es": "Palabras del destino. Vacío para ambos sentidos."
+      },
+      "placeholder": {
+        "en": "Vuosaari",
+        "fr": "Vuosaari",
+        "de": "Vuosaari",
+        "es": "Vuosaari"
+      },
+      "required": false
+    },
+    {
+      "key": "stop_3_section",
+      "type": "section",
+      "label": {
+        "en": "Stop 3",
+        "fr": "Arrêt 3",
+        "de": "Haltestelle 3",
+        "es": "Parada 3"
+      },
+      "description": {
+        "en": "More stops (home, work, school…): the \"Add a stop\" button, under the form, follows up to 7 more, \"List the stops\" shows them all, numbered, and \"Remove a stop\" stops following one. All the stops are read in a single request.",
+        "fr": "D’autres arrêts (maison, travail, école…) : le bouton « Ajouter un arrêt », sous le formulaire, en suit jusqu’à 7 de plus, « Lister les arrêts » les montre tous, numérotés, et « Retirer un arrêt » cesse d’en suivre un. Tous les arrêts sont lus en une seule requête.",
+        "de": "Weitere Haltestellen (Zuhause, Arbeit, Schule…): Die Schaltfläche „Haltestelle hinzufügen“ unter dem Formular verfolgt bis zu 7 weitere, „Haltestellen auflisten“ zeigt alle nummeriert, „Haltestelle entfernen“ beendet das Verfolgen. Alle Haltestellen werden in einer einzigen Anfrage gelesen.",
+        "es": "Más paradas (casa, trabajo, colegio…): el botón «Añadir una parada», bajo el formulario, sigue hasta 7 más, «Listar las paradas» las muestra todas, numeradas, y «Quitar una parada» deja de seguir una. Todas las paradas se leen en una sola petición."
+      }
+    },
+    {
+      "key": "stop_3",
+      "type": "string",
+      "label": {
+        "en": "Stop",
+        "fr": "Arrêt",
+        "de": "Haltestelle",
+        "es": "Parada"
+      },
+      "placeholder": {
+        "en": "Pasila",
+        "fr": "Pasila",
+        "de": "Pasila",
+        "es": "Pasila"
+      },
+      "required": false
+    },
+    {
+      "key": "stop_3_line",
+      "type": "string",
+      "label": {
+        "en": "Line",
+        "fr": "Ligne",
+        "de": "Linie",
+        "es": "Línea"
+      },
+      "description": {
+        "en": "Empty for every line.",
+        "fr": "Vide pour toutes les lignes.",
+        "de": "Leer für alle Linien.",
+        "es": "Vacío para todas las líneas."
+      },
+      "placeholder": {
+        "en": "4",
+        "fr": "4",
+        "de": "4",
+        "es": "4"
+      },
+      "required": false
+    },
+    {
+      "key": "stop_3_direction",
+      "type": "string",
+      "label": {
+        "en": "Direction",
+        "fr": "Direction",
+        "de": "Richtung",
+        "es": "Dirección"
+      },
+      "description": {
+        "en": "Words of the destination. Empty for both directions.",
+        "fr": "Des mots de la destination. Vide pour les deux sens.",
+        "de": "Wörter des Ziels. Leer für beide Richtungen.",
+        "es": "Palabras del destino. Vacío para ambos sentidos."
+      },
+      "placeholder": {
+        "en": "Kauppatori",
+        "fr": "Kauppatori",
+        "de": "Kauppatori",
+        "es": "Kauppatori"
+      },
+      "required": false
+    },
+    {
+      "key": "lines_section",
+      "type": "section",
+      "label": {
+        "en": "Traffic of the lines",
+        "fr": "Trafic des lignes",
+        "de": "Verkehrslage der Linien",
+        "es": "Tráfico de las líneas"
+      },
+      "description": {
+        "en": "The lines whose traffic you follow: a device per line, with its state (normal service, information, disrupted, heavily disrupted) worked out from the disruption messages of HSL and the other operators, read every 5 minutes.",
+        "fr": "Les lignes dont vous suivez le trafic : un appareil par ligne, avec son état (trafic normal, information, perturbé, très perturbé) déduit des messages de perturbation de HSL et des autres exploitants, lus toutes les 5 minutes.",
+        "de": "Die Linien, deren Verkehrslage du verfolgst: ein Gerät pro Linie mit ihrem Zustand (normaler Betrieb, Information, gestört, stark gestört), ermittelt aus den Störungsmeldungen von HSL und den anderen Betreibern, alle 5 Minuten gelesen.",
+        "es": "Las líneas cuyo tráfico sigues: un dispositivo por línea, con su estado (servicio normal, información, alterado, muy alterado) deducido de los avisos de incidencias de HSL y de los demás operadores, leídos cada 5 minutos."
+      }
+    },
+    {
+      "key": "lines",
+      "type": "string",
+      "label": {
+        "en": "Followed lines",
+        "fr": "Lignes suivies",
+        "de": "Verfolgte Linien",
+        "es": "Líneas seguidas"
+      },
+      "description": {
+        "en": "Up to 10, separated by commas.",
+        "fr": "Jusqu’à 10, séparées par des virgules.",
+        "de": "Bis zu 10, durch Kommas getrennt.",
+        "es": "Hasta 10, separadas por comas."
+      },
+      "placeholder": {
+        "en": "550, M1, 4, I",
+        "fr": "550, M1, 4, I",
+        "de": "550, M1, 4, I",
+        "es": "550, M1, 4, I"
+      },
+      "required": false
+    },
+    {
+      "key": "accessibility",
+      "type": "boolean",
+      "label": {
+        "en": "Follow accessibility issues",
+        "fr": "Suivre l’accessibilité",
+        "de": "Barrierefreiheit verfolgen",
+        "es": "Seguir la accesibilidad"
+      },
+      "description": {
+        "en": "Counts the accessibility issues (an elevator out of service…) among the messages of your stops. Off by default.",
+        "fr": "Compte les problèmes d’accessibilité (un ascenseur en panne…) parmi les messages de vos arrêts. Désactivé par défaut.",
+        "de": "Zählt Probleme der Barrierefreiheit (ein defekter Aufzug …) zu den Meldungen deiner Haltestellen. Standardmäßig aus.",
+        "es": "Cuenta los problemas de accesibilidad (un ascensor averiado…) entre los avisos de tus paradas. Desactivado por defecto."
+      },
+      "default": false,
+      "required": false
+    },
+    {
+      "key": "options_section",
+      "type": "section",
+      "label": {
+        "en": "Options",
+        "fr": "Options",
+        "de": "Optionen",
+        "es": "Opciones"
+      }
+    },
+    {
+      "key": "interval",
+      "type": "select",
+      "label": {
+        "en": "Reading of the stops",
+        "fr": "Lecture des arrêts",
+        "de": "Abfrage der Haltestellen",
+        "es": "Lectura de las paradas"
+      },
+      "description": {
+        "en": "How often the departures of the stops are read: one request for all the followed stops. While no stop announces anything in the next 45 minutes (the night), every 10 minutes. The disruptions are read every 5 minutes.",
+        "fr": "À quelle fréquence les départs des arrêts sont lus : une seule requête pour tous les arrêts suivis. Tant qu’aucun arrêt n’annonce rien dans les 45 minutes (la nuit), toutes les 10 minutes. Les perturbations sont lues toutes les 5 minutes.",
+        "de": "Wie oft die Abfahrten der Haltestellen gelesen werden: eine Anfrage für alle verfolgten Haltestellen. Solange keine Haltestelle in den nächsten 45 Minuten etwas ankündigt (nachts), alle 10 Minuten. Die Störungen werden alle 5 Minuten gelesen.",
+        "es": "Con qué frecuencia se leen las salidas de las paradas: una sola petición para todas las paradas seguidas. Mientras ninguna parada anuncie nada en los próximos 45 minutos (la noche), cada 10 minutos. Las incidencias se leen cada 5 minutos."
+      },
+      "options": [
+        {
+          "value": "30",
+          "label": {
+            "en": "Every 30 seconds",
+            "fr": "Toutes les 30 secondes",
+            "de": "Alle 30 Sekunden",
+            "es": "Cada 30 segundos"
+          }
+        },
+        {
+          "value": "60",
+          "label": {
+            "en": "Every minute",
+            "fr": "Toutes les minutes",
+            "de": "Jede Minute",
+            "es": "Cada minuto"
+          }
+        },
+        {
+          "value": "120",
+          "label": {
+            "en": "Every 2 minutes",
+            "fr": "Toutes les 2 minutes",
+            "de": "Alle 2 Minuten",
+            "es": "Cada 2 minutos"
+          }
+        },
+        {
+          "value": "300",
+          "label": {
+            "en": "Every 5 minutes",
+            "fr": "Toutes les 5 minutes",
+            "de": "Alle 5 Minuten",
+            "es": "Cada 5 minutos"
+          }
+        }
+      ],
+      "default": "60",
+      "required": false
+    },
+    {
+      "key": "language",
+      "type": "select",
+      "label": {
+        "en": "Language of the texts",
+        "fr": "Langue des textes",
+        "de": "Sprache der Texte",
+        "es": "Idioma de los textos"
+      },
+      "description": {
+        "en": "Names of the devices, summaries and outputs of the scenes. Automatic: the language of your dashboard, once a widget of the integration has been shown. The names of the stops and the disruption messages follow the language of the data.",
+        "fr": "Noms des appareils, résumés et sorties des scènes. Automatique : la langue de votre tableau de bord, dès qu’un widget de l’intégration a été affiché. Les noms des arrêts et les messages de perturbation suivent la langue des données.",
+        "de": "Namen der Geräte, Zusammenfassungen und Ausgaben der Szenen. Automatisch: die Sprache deines Dashboards, sobald ein Widget der Integration angezeigt wurde. Die Haltestellennamen und Störungsmeldungen folgen der Sprache der Daten.",
+        "es": "Nombres de los dispositivos, resúmenes y salidas de las escenas. Automático: el idioma de tu panel, en cuanto se haya mostrado un widget de la integración. Los nombres de las paradas y los avisos de incidencias siguen el idioma de los datos."
+      },
+      "options": [
+        {
+          "value": "auto",
+          "label": {
+            "en": "Automatic",
+            "fr": "Automatique",
+            "de": "Automatisch",
+            "es": "Automático"
+          }
+        },
+        {
+          "value": "en",
+          "label": {
+            "en": "English",
+            "fr": "English",
+            "de": "English",
+            "es": "English"
+          }
+        },
+        {
+          "value": "fr",
+          "label": {
+            "en": "Français",
+            "fr": "Français",
+            "de": "Français",
+            "es": "Français"
+          }
+        },
+        {
+          "value": "de",
+          "label": {
+            "en": "Deutsch",
+            "fr": "Deutsch",
+            "de": "Deutsch",
+            "es": "Deutsch"
+          }
+        },
+        {
+          "value": "es",
+          "label": {
+            "en": "Español",
+            "fr": "Español",
+            "de": "Español",
+            "es": "Español"
+          }
+        }
+      ],
+      "default": "auto",
+      "required": false
+    }
+  ],
+  "actions": [
+    {
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "description": {
+        "en": "Checks the key, finds your stops and lines again, reads their departures and the disruptions right away, and says what answered.",
+        "fr": "Vérifie la clé, retrouve vos arrêts et lignes, lit tout de suite leurs départs et les perturbations, et dit ce qui a répondu.",
+        "de": "Prüft den Schlüssel, sucht deine Haltestellen und Linien erneut, liest sofort ihre Abfahrten und die Störungen und sagt, was geantwortet hat.",
+        "es": "Comprueba la clave, vuelve a buscar tus paradas y líneas, lee enseguida sus salidas y las incidencias, y dice qué respondió."
+      },
+      "timeout_seconds": 60
+    },
+    {
+      "key": "search_stop",
+      "label": {
+        "en": "Find a stop",
+        "fr": "Chercher un arrêt",
+        "de": "Haltestelle suchen",
+        "es": "Buscar una parada"
+      },
+      "description": {
+        "en": "Gives the stops and stations whose name starts with these words (or that carry this code), with their code, platform and id.",
+        "fr": "Donne les arrêts et gares dont le nom commence par ces mots (ou qui portent ce code), avec leur code, leur quai et leur identifiant.",
+        "de": "Nennt die Haltestellen und Bahnhöfe, deren Name mit diesen Wörtern beginnt (oder die diesen Code tragen), mit Code, Steig und Kennung.",
+        "es": "Da las paradas y estaciones cuyo nombre empieza por estas palabras (o que llevan este código), con su código, andén e identificador."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "query",
+          "type": "string",
+          "label": {
+            "en": "Stop name or code",
+            "fr": "Nom ou code de l’arrêt",
+            "de": "Name oder Code der Haltestelle",
+            "es": "Nombre o código de la parada"
+          },
+          "placeholder": {
+            "en": "kamppi",
+            "fr": "kamppi",
+            "de": "kamppi",
+            "es": "kamppi"
+          },
+          "required": true
+        }
+      ]
+    },
+    {
+      "key": "add_stop",
+      "label": {
+        "en": "Add a stop",
+        "fr": "Ajouter un arrêt",
+        "de": "Haltestelle hinzufügen",
+        "es": "Añadir una parada"
+      },
+      "description": {
+        "en": "Follows one more stop, beyond the three of the form: up to 7 more. Its device is then offered in the Discover tab.",
+        "fr": "Suit un arrêt de plus, au-delà des trois du formulaire : jusqu’à 7 de plus. Son appareil est ensuite proposé dans l’onglet Découvrir.",
+        "de": "Verfolgt eine weitere Haltestelle über die drei des Formulars hinaus: bis zu 7 weitere. Ihr Gerät wird danach im Tab Entdecken angeboten.",
+        "es": "Sigue una parada más, además de las tres del formulario: hasta 7 más. Su dispositivo se ofrece después en la pestaña Descubrir."
+      },
+      "timeout_seconds": 60,
+      "fields": [
+        {
+          "key": "stop",
+          "type": "string",
+          "label": {
+            "en": "Stop",
+            "fr": "Arrêt",
+            "de": "Haltestelle",
+            "es": "Parada"
+          },
+          "description": {
+            "en": "Its name, its code or its id (\"Find a stop\").",
+            "fr": "Son nom, son code ou son identifiant (« Chercher un arrêt »).",
+            "de": "Ihr Name, ihr Code oder ihre Kennung („Haltestelle suchen“).",
+            "es": "Su nombre, su código o su identificador («Buscar una parada»)."
+          },
+          "placeholder": {
+            "en": "HSL:1040129",
+            "fr": "HSL:1040129",
+            "de": "HSL:1040129",
+            "es": "HSL:1040129"
+          },
+          "required": true
+        },
+        {
+          "key": "line",
+          "type": "string",
+          "label": {
+            "en": "Line",
+            "fr": "Ligne",
+            "de": "Linie",
+            "es": "Línea"
+          },
+          "description": {
+            "en": "Empty for every line.",
+            "fr": "Vide pour toutes les lignes.",
+            "de": "Leer für alle Linien.",
+            "es": "Vacío para todas las líneas."
+          },
+          "placeholder": {
+            "en": "550",
+            "fr": "550",
+            "de": "550",
+            "es": "550"
+          },
+          "required": false
+        },
+        {
+          "key": "direction",
+          "type": "string",
+          "label": {
+            "en": "Direction",
+            "fr": "Direction",
+            "de": "Richtung",
+            "es": "Dirección"
+          },
+          "description": {
+            "en": "Words of the destination. Empty for both directions.",
+            "fr": "Mots de la destination. Vide pour les deux sens.",
+            "de": "Wörter des Ziels. Leer für beide Richtungen.",
+            "es": "Palabras del destino. Vacío para ambos sentidos."
+          },
+          "placeholder": {
+            "en": "Itäkeskus",
+            "fr": "Itäkeskus",
+            "de": "Itäkeskus",
+            "es": "Itäkeskus"
+          },
+          "required": false
+        }
+      ]
+    },
+    {
+      "key": "remove_stop",
+      "label": {
+        "en": "Remove a stop",
+        "fr": "Retirer un arrêt",
+        "de": "Haltestelle entfernen",
+        "es": "Quitar una parada"
+      },
+      "description": {
+        "en": "Stops following a stop added with the button. Its device stays in Gladys until you delete it.",
+        "fr": "Arrête de suivre un arrêt ajouté avec le bouton. Son appareil reste dans Gladys jusqu’à ce que vous le supprimiez.",
+        "de": "Beendet das Verfolgen einer mit der Schaltfläche hinzugefügten Haltestelle. Ihr Gerät bleibt in Gladys, bis du es löschst.",
+        "es": "Deja de seguir una parada añadida con el botón. Su dispositivo sigue en Gladys hasta que lo borres."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "stop",
+          "type": "string",
+          "label": {
+            "en": "Stop",
+            "fr": "Arrêt",
+            "de": "Haltestelle",
+            "es": "Parada"
+          },
+          "description": {
+            "en": "Its number in \"List the stops\", or its name.",
+            "fr": "Son numéro dans « Lister les arrêts », ou son nom.",
+            "de": "Ihre Nummer in „Haltestellen auflisten“ oder ihr Name.",
+            "es": "Su número en «Listar las paradas», o su nombre."
+          },
+          "placeholder": {
+            "en": "4",
+            "fr": "4",
+            "de": "4",
+            "es": "4"
+          },
+          "required": true
+        }
+      ]
+    },
+    {
+      "key": "list_stops",
+      "label": {
+        "en": "List the stops",
+        "fr": "Lister les arrêts",
+        "de": "Haltestellen auflisten",
+        "es": "Listar las paradas"
+      },
+      "description": {
+        "en": "Shows every followed stop, numbered: the three of the form, then the ones added with the button.",
+        "fr": "Montre tous les arrêts suivis, numérotés : les trois du formulaire, puis ceux ajoutés avec le bouton.",
+        "de": "Zeigt alle verfolgten Haltestellen nummeriert: die drei des Formulars, dann die mit der Schaltfläche hinzugefügten.",
+        "es": "Muestra todas las paradas seguidas, numeradas: las tres del formulario y luego las añadidas con el botón."
+      },
+      "timeout_seconds": 10
+    },
+    {
+      "key": "diagnostic",
+      "label": {
+        "en": "Diagnostic",
+        "fr": "Diagnostic",
+        "de": "Diagnose",
+        "es": "Diagnóstico"
+      },
+      "description": {
+        "en": "Writes to the Logs tab the stops and lines found, the last departures and traffic messages read, the last errors and the requests made, for a report on GitHub or the forum.",
+        "fr": "Écrit dans l’onglet Journaux les arrêts et lignes trouvés, les derniers passages et messages de trafic lus, les dernières erreurs et les requêtes faites, pour un signalement sur GitHub ou le forum.",
+        "de": "Schreibt in den Tab Protokolle die gefundenen Haltestellen und Linien, die zuletzt gelesenen Abfahrten und Meldungen, die letzten Fehler und die gestellten Anfragen – für eine Meldung auf GitHub oder im Forum.",
+        "es": "Escribe en la pestaña Registros las paradas y líneas encontradas, los últimos pasos y avisos de tráfico leídos, los últimos errores y las peticiones hechas, para un informe en GitHub o en el foro."
+      },
+      "timeout_seconds": 10
+    }
+  ],
+  "widgets": [
+    {
+      "key": "departures",
+      "label": {
+        "en": "Departures",
+        "fr": "Départs",
+        "de": "Abfahrten",
+        "es": "Salidas"
+      },
+      "description": {
+        "en": "The next passages of a stop, in real time.",
+        "fr": "Les prochains passages d’un arrêt, en temps réel.",
+        "de": "Die nächsten Abfahrten einer Haltestelle, in Echtzeit.",
+        "es": "Los próximos pasos de una parada, en tiempo real."
+      },
+      "icon": "clock",
+      "settings": [
+        {
+          "key": "stop",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Stop",
+            "fr": "Arrêt",
+            "de": "Haltestelle",
+            "es": "Parada"
+          },
+          "description": {
+            "en": "A stop device of the integration. Leave empty for the first stop, or when you tick devices in “Several stops” below.",
+            "fr": "Un appareil arrêt de l’intégration. Laissez vide pour le premier arrêt, ou si vous cochez des appareils dans « Plusieurs arrêts » ci-dessous.",
+            "de": "Ein Haltestellen-Gerät der Integration. Leer lassen für die erste Haltestelle oder wenn du unten unter „Mehrere Haltestellen“ Geräte ankreuzt.",
+            "es": "Un dispositivo de parada de la integración. Déjalo vacío para la primera parada, o si marcas dispositivos en «Varias paradas» más abajo."
+          },
+          "required": false
+        },
+        {
+          "key": "stops",
+          "type": "multi_select",
+          "source": "devices",
+          "label": {
+            "en": "Several stops",
+            "fr": "Plusieurs arrêts",
+            "de": "Mehrere Haltestellen",
+            "es": "Varias paradas"
+          },
+          "description": {
+            "en": "Stop devices shown together, instead of the stop above. Devices of one stop (one per line) are merged under its name.",
+            "fr": "Des appareils arrêts affichés ensemble, à la place de l’arrêt ci-dessus. Les appareils d’un même arrêt (un par ligne) sont réunis sous son nom.",
+            "de": "Haltestellen-Geräte, die zusammen angezeigt werden, statt der Haltestelle oben. Geräte derselben Haltestelle (eines pro Linie) werden unter ihrem Namen zusammengefasst.",
+            "es": "Dispositivos de parada mostrados juntos, en lugar de la parada de arriba. Los dispositivos de una misma parada (uno por línea) se reúnen bajo su nombre."
+          },
+          "required": false
+        },
+        {
+          "key": "stop_name",
+          "type": "string",
+          "label": {
+            "en": "Other stop",
+            "fr": "Autre arrêt",
+            "de": "Andere Haltestelle",
+            "es": "Otra parada"
+          },
+          "description": {
+            "en": "A stop name, code or id, to show a stop that is not followed (one more request at each refresh, every minute at most).",
+            "fr": "Un nom, un code ou un identifiant d’arrêt, pour afficher un arrêt non suivi (une requête de plus à chaque rafraîchissement, une par minute au plus).",
+            "de": "Ein Haltestellenname, -code oder eine Kennung, um eine nicht verfolgte Haltestelle anzuzeigen (eine Anfrage mehr bei jeder Aktualisierung, höchstens einmal pro Minute).",
+            "es": "Un nombre, código o identificador de parada, para mostrar una parada no seguida (una petición más en cada actualización, una por minuto como mucho)."
+          },
+          "placeholder": {
+            "en": "Kamppi",
+            "fr": "Kamppi",
+            "de": "Kamppi",
+            "es": "Kamppi"
+          },
+          "required": false
+        },
+        {
+          "key": "line",
+          "type": "string",
+          "label": {
+            "en": "Line of the other stop",
+            "fr": "Ligne de l’autre arrêt",
+            "de": "Linie der anderen Haltestelle",
+            "es": "Línea de la otra parada"
+          },
+          "placeholder": {
+            "en": "550",
+            "fr": "550",
+            "de": "550",
+            "es": "550"
+          },
+          "required": false
+        },
+        {
+          "key": "count",
+          "type": "number",
+          "label": {
+            "en": "Routes shown",
+            "fr": "Trajets affichés",
+            "de": "Angezeigte Fahrten",
+            "es": "Trayectos mostrados"
+          },
+          "description": {
+            "en": "One row per line and destination, with its next departures (a star: timetable only, not followed live; a cross: cancelled).",
+            "fr": "Une ligne par ligne et destination, avec ses prochains départs (une étoile : horaire théorique, non suivi en temps réel ; une croix : supprimé).",
+            "de": "Eine Zeile pro Linie und Ziel mit ihren nächsten Abfahrten (ein Stern: nur Fahrplan, nicht live verfolgt; ein Kreuz: fällt aus).",
+            "es": "Una fila por línea y destino, con sus próximas salidas (una estrella: solo horario, sin seguimiento en tiempo real; una cruz: cancelada)."
+          },
+          "min": 1,
+          "max": 8,
+          "default": 6,
+          "required": false
+        }
+      ]
+    },
+    {
+      "key": "traffic",
+      "label": {
+        "en": "HSL traffic",
+        "fr": "Trafic HSL",
+        "de": "HSL-Verkehrslage",
+        "es": "Tráfico HSL"
+      },
+      "description": {
+        "en": "The state of lines and their traffic messages.",
+        "fr": "L’état de lignes et leurs infos trafic.",
+        "de": "Der Zustand von Linien und ihre Verkehrsmeldungen.",
+        "es": "El estado de líneas y sus avisos de tráfico."
+      },
+      "icon": "alert-triangle",
+      "settings": [
+        {
+          "key": "lines",
+          "type": "string",
+          "label": {
+            "en": "Lines",
+            "fr": "Lignes",
+            "de": "Linien",
+            "es": "Líneas"
+          },
+          "description": {
+            "en": "Empty for the followed lines (the lines of the followed stops, else the metro); otherwise up to 10, separated by commas.",
+            "fr": "Vide pour les lignes suivies (les lignes des arrêts suivis, sinon le métro) ; sinon jusqu’à 10, séparées par des virgules.",
+            "de": "Leer für die verfolgten Linien (die Linien der verfolgten Haltestellen, sonst die Metro); sonst bis zu 10, durch Kommas getrennt.",
+            "es": "Vacío para las líneas seguidas (las líneas de las paradas seguidas, si no el metro); si no, hasta 10, separadas por comas."
+          },
+          "placeholder": {
+            "en": "550, M1, 4, I",
+            "fr": "550, M1, 4, I",
+            "de": "550, M1, 4, I",
+            "es": "550, M1, 4, I"
+          },
+          "required": false
+        }
+      ]
+    }
+  ],
+  "scene_triggers": [
+    {
+      "key": "departure_soon",
+      "label": {
+        "en": "HSL: departure soon",
+        "fr": "HSL : départ bientôt",
+        "de": "HSL: Abfahrt bald",
+        "es": "HSL: salida en breve"
+      },
+      "description": {
+        "en": "A vehicle at a followed stop leaves in N minutes, counted on its real-time forecast (the timetable when it is not followed live).",
+        "fr": "Un véhicule d’un arrêt suivi part dans N minutes, comptées sur sa prévision en temps réel (l’horaire théorique quand il n’est pas suivi en direct).",
+        "de": "Ein Fahrzeug an einer verfolgten Haltestelle fährt in N Minuten ab, gezählt nach der Echtzeitprognose (dem Fahrplan, wenn es nicht live verfolgt wird).",
+        "es": "Un vehículo de una parada seguida sale dentro de N minutos, contados según su previsión en tiempo real (el horario teórico cuando no se sigue en directo)."
+      },
+      "fields": [
+        {
+          "key": "stop",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Stop",
+            "fr": "Arrêt",
+            "de": "Haltestelle",
+            "es": "Parada"
+          },
+          "description": {
+            "en": "A stop device of the integration. Leave empty for any stop.",
+            "fr": "Un appareil arrêt de l’intégration. Laissez vide pour n’importe quel arrêt.",
+            "de": "Ein Haltestellen-Gerät der Integration. Leer lassen für jede Haltestelle.",
+            "es": "Un dispositivo parada de la integración. Déjalo vacío para cualquier parada."
+          },
+          "required": false
+        },
+        {
+          "key": "minutes",
+          "type": "select",
+          "label": {
+            "en": "Leaves in",
+            "fr": "Part dans",
+            "de": "Fährt in",
+            "es": "Sale dentro de"
+          },
+          "options": [
+            {
+              "value": "2",
+              "label": {
+                "en": "2 min",
+                "fr": "2 min",
+                "de": "2 min",
+                "es": "2 min"
+              }
+            },
+            {
+              "value": "3",
+              "label": {
+                "en": "3 min",
+                "fr": "3 min",
+                "de": "3 min",
+                "es": "3 min"
+              }
+            },
+            {
+              "value": "5",
+              "label": {
+                "en": "5 min",
+                "fr": "5 min",
+                "de": "5 min",
+                "es": "5 min"
+              }
+            },
+            {
+              "value": "10",
+              "label": {
+                "en": "10 min",
+                "fr": "10 min",
+                "de": "10 min",
+                "es": "10 min"
+              }
+            },
+            {
+              "value": "15",
+              "label": {
+                "en": "15 min",
+                "fr": "15 min",
+                "de": "15 min",
+                "es": "15 min"
+              }
+            },
+            {
+              "value": "20",
+              "label": {
+                "en": "20 min",
+                "fr": "20 min",
+                "de": "20 min",
+                "es": "20 min"
+              }
+            }
+          ],
+          "required": true
+        }
+      ],
+      "variables": [
+        {
+          "key": "stop_name",
+          "type": "string",
+          "label": {
+            "en": "Stop",
+            "fr": "Arrêt",
+            "de": "Haltestelle",
+            "es": "Parada"
+          }
+        },
+        {
+          "key": "line",
+          "type": "string",
+          "label": {
+            "en": "Line",
+            "fr": "Ligne",
+            "de": "Linie",
+            "es": "Línea"
+          }
+        },
+        {
+          "key": "destination",
+          "type": "string",
+          "label": {
+            "en": "Destination",
+            "fr": "Destination",
+            "de": "Ziel",
+            "es": "Destino"
+          }
+        },
+        {
+          "key": "time",
+          "type": "string",
+          "label": {
+            "en": "Estimated time (HH:MM)",
+            "fr": "Heure estimée (HH:MM)",
+            "de": "Geschätzte Zeit (HH:MM)",
+            "es": "Hora estimada (HH:MM)"
+          }
+        },
+        {
+          "key": "realtime",
+          "type": "boolean",
+          "label": {
+            "en": "Followed in real time",
+            "fr": "Suivi en temps réel",
+            "de": "In Echtzeit verfolgt",
+            "es": "Seguido en tiempo real"
+          }
+        },
+        {
+          "key": "delay",
+          "type": "number",
+          "label": {
+            "en": "Delay (min)",
+            "fr": "Retard (min)",
+            "de": "Verspätung (Min.)",
+            "es": "Retraso (min)"
+          },
+          "description": {
+            "en": "Minutes behind the timetable, 0 when on time.",
+            "fr": "Minutes de retard sur l’horaire, 0 quand il est à l’heure.",
+            "de": "Minuten hinter dem Fahrplan, 0 wenn pünktlich.",
+            "es": "Minutos de retraso sobre el horario, 0 si va puntual."
+          }
+        },
+        {
+          "key": "summary",
+          "type": "string",
+          "label": {
+            "en": "Summary",
+            "fr": "Résumé",
+            "de": "Zusammenfassung",
+            "es": "Resumen"
+          },
+          "description": {
+            "en": "A sentence ready to put in a message.",
+            "fr": "Une phrase prête à mettre dans un message.",
+            "de": "Ein Satz, bereit für eine Nachricht.",
+            "es": "Una frase lista para poner en un mensaje."
+          }
+        }
+      ]
+    },
+    {
+      "key": "departure_cancelled",
+      "label": {
+        "en": "HSL: departure cancelled",
+        "fr": "HSL : départ supprimé",
+        "de": "HSL: Abfahrt fällt aus",
+        "es": "HSL: salida cancelada"
+      },
+      "description": {
+        "en": "A trip from a followed stop leaving in the next 90 minutes is cancelled in real time (once per trip).",
+        "fr": "Un départ d’un arrêt suivi dans les 90 prochaines minutes est supprimé en temps réel (une fois par départ).",
+        "de": "Eine Fahrt ab einer verfolgten Haltestelle in den nächsten 90 Minuten fällt laut Echtzeitdaten aus (einmal pro Fahrt).",
+        "es": "Una salida de una parada seguida en los próximos 90 minutos se cancela en tiempo real (una vez por salida)."
+      },
+      "fields": [
+        {
+          "key": "stop",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Stop",
+            "fr": "Arrêt",
+            "de": "Haltestelle",
+            "es": "Parada"
+          },
+          "description": {
+            "en": "A stop device of the integration. Leave empty for any stop.",
+            "fr": "Un appareil arrêt de l’intégration. Laissez vide pour n’importe quel arrêt.",
+            "de": "Ein Haltestellen-Gerät der Integration. Leer lassen für jede Haltestelle.",
+            "es": "Un dispositivo parada de la integración. Déjalo vacío para cualquier parada."
+          },
+          "required": false
+        }
+      ],
+      "variables": [
+        {
+          "key": "stop_name",
+          "type": "string",
+          "label": {
+            "en": "Stop",
+            "fr": "Arrêt",
+            "de": "Haltestelle",
+            "es": "Parada"
+          }
+        },
+        {
+          "key": "line",
+          "type": "string",
+          "label": {
+            "en": "Line",
+            "fr": "Ligne",
+            "de": "Linie",
+            "es": "Línea"
+          }
+        },
+        {
+          "key": "destination",
+          "type": "string",
+          "label": {
+            "en": "Destination",
+            "fr": "Destination",
+            "de": "Ziel",
+            "es": "Destino"
+          }
+        },
+        {
+          "key": "time",
+          "type": "string",
+          "label": {
+            "en": "Timetable time (HH:MM)",
+            "fr": "Heure prévue (HH:MM)",
+            "de": "Fahrplanzeit (HH:MM)",
+            "es": "Hora prevista (HH:MM)"
+          }
+        },
+        {
+          "key": "summary",
+          "type": "string",
+          "label": {
+            "en": "Summary",
+            "fr": "Résumé",
+            "de": "Zusammenfassung",
+            "es": "Resumen"
+          },
+          "description": {
+            "en": "A sentence ready to put in a message.",
+            "fr": "Une phrase prête à mettre dans un message.",
+            "de": "Ein Satz, bereit für eine Nachricht.",
+            "es": "Una frase lista para poner en un mensaje."
+          }
+        }
+      ]
+    },
+    {
+      "key": "line_disrupted",
+      "label": {
+        "en": "HSL: line disrupted",
+        "fr": "HSL : ligne perturbée",
+        "de": "HSL: Linie gestört",
+        "es": "HSL: línea alterada"
+      },
+      "description": {
+        "en": "A followed line becomes disrupted or heavily disrupted: a disruption message of HSL or of its operator under way (diversion, cancelled service, delays, works).",
+        "fr": "Une ligne suivie devient perturbée ou très perturbée : un message de perturbation de HSL ou de son exploitant en cours (déviation, service interrompu, retards, travaux).",
+        "de": "Eine verfolgte Linie wird gestört oder stark gestört: eine aktuelle Störungsmeldung von HSL oder ihres Betreibers (Umleitung, Ausfall, Verspätungen, Bauarbeiten).",
+        "es": "Una línea seguida pasa a alterada o muy alterada: un aviso de incidencia de HSL o de su operador en curso (desvío, servicio interrumpido, retrasos, obras)."
+      },
+      "fields": [
+        {
+          "key": "line",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Line",
+            "fr": "Ligne",
+            "de": "Linie",
+            "es": "Línea"
+          },
+          "description": {
+            "en": "A line device of the integration. Leave empty for any line.",
+            "fr": "Un appareil ligne de l’intégration. Laissez vide pour n’importe quelle ligne.",
+            "de": "Ein Liniengerät der Integration. Leer lassen für jede Linie.",
+            "es": "Un dispositivo línea de la integración. Déjalo vacío para cualquier línea."
+          },
+          "required": false
+        }
+      ],
+      "variables": [
+        {
+          "key": "line_name",
+          "type": "string",
+          "label": {
+            "en": "Line",
+            "fr": "Ligne",
+            "de": "Linie",
+            "es": "Línea"
+          },
+          "description": {
+            "en": "\"Metro M1\", \"Tram 4\".",
+            "fr": "« Métro M1 », « Tram 4 ».",
+            "de": "„Metro M1“, „Straßenbahn 4“.",
+            "es": "«Metro M1», «Tranvía 4»."
+          }
+        },
+        {
+          "key": "state",
+          "type": "string",
+          "label": {
+            "en": "State (code)",
+            "fr": "État (code)",
+            "de": "Zustand (Code)",
+            "es": "Estado (código)"
+          },
+          "description": {
+            "en": "normal, info, disrupted or major.",
+            "fr": "normal, info, disrupted ou major.",
+            "de": "normal, info, disrupted oder major.",
+            "es": "normal, info, disrupted o major."
+          }
+        },
+        {
+          "key": "title",
+          "type": "string",
+          "label": {
+            "en": "Title of the message",
+            "fr": "Titre du message",
+            "de": "Titel der Meldung",
+            "es": "Título del mensaje"
+          },
+          "description": {
+            "en": "Its header, or the first sentence of its text.",
+            "fr": "Son titre, ou la première phrase de son texte.",
+            "de": "Ihr Titel oder der erste Satz ihres Textes.",
+            "es": "Su título, o la primera frase de su texto."
+          }
+        },
+        {
+          "key": "message",
+          "type": "string",
+          "label": {
+            "en": "Text of the message",
+            "fr": "Texte du message",
+            "de": "Text der Meldung",
+            "es": "Texto del mensaje"
+          }
+        },
+        {
+          "key": "start",
+          "type": "string",
+          "label": {
+            "en": "Start (DD/MM HH:MM)",
+            "fr": "Début (JJ/MM HH:MM)",
+            "de": "Beginn (TT/MM HH:MM)",
+            "es": "Inicio (DD/MM HH:MM)"
+          }
+        },
+        {
+          "key": "end",
+          "type": "string",
+          "label": {
+            "en": "End (DD/MM HH:MM)",
+            "fr": "Fin (JJ/MM HH:MM)",
+            "de": "Ende (TT/MM HH:MM)",
+            "es": "Fin (DD/MM HH:MM)"
+          }
+        },
+        {
+          "key": "summary",
+          "type": "string",
+          "label": {
+            "en": "Summary",
+            "fr": "Résumé",
+            "de": "Zusammenfassung",
+            "es": "Resumen"
+          },
+          "description": {
+            "en": "A sentence ready to put in a message.",
+            "fr": "Une phrase prête à mettre dans un message.",
+            "de": "Ein Satz, bereit für eine Nachricht.",
+            "es": "Una frase lista para poner en un mensaje."
+          }
+        }
+      ]
+    },
+    {
+      "key": "line_restored",
+      "label": {
+        "en": "HSL: back to normal",
+        "fr": "HSL : fin de perturbation",
+        "de": "HSL: wieder normal",
+        "es": "HSL: fin de la incidencia"
+      },
+      "description": {
+        "en": "A followed line that was disrupted is back to normal: no disruption under way any more.",
+        "fr": "Une ligne suivie qui était perturbée revient à la normale : plus aucune perturbation en cours.",
+        "de": "Eine verfolgte Linie, die gestört war, ist wieder normal: keine laufende Störung mehr.",
+        "es": "Una línea seguida que estaba alterada vuelve a la normalidad: ya no hay incidencias en curso."
+      },
+      "fields": [
+        {
+          "key": "line",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Line",
+            "fr": "Ligne",
+            "de": "Linie",
+            "es": "Línea"
+          },
+          "description": {
+            "en": "A line device of the integration. Leave empty for any line.",
+            "fr": "Un appareil ligne de l’intégration. Laissez vide pour n’importe quelle ligne.",
+            "de": "Ein Liniengerät der Integration. Leer lassen für jede Linie.",
+            "es": "Un dispositivo línea de la integración. Déjalo vacío para cualquier línea."
+          },
+          "required": false
+        }
+      ],
+      "variables": [
+        {
+          "key": "line_name",
+          "type": "string",
+          "label": {
+            "en": "Line",
+            "fr": "Ligne",
+            "de": "Linie",
+            "es": "Línea"
+          },
+          "description": {
+            "en": "\"Metro M1\", \"Tram 4\".",
+            "fr": "« Métro M1 », « Tram 4 ».",
+            "de": "„Metro M1“, „Straßenbahn 4“.",
+            "es": "«Metro M1», «Tranvía 4»."
+          }
+        },
+        {
+          "key": "state",
+          "type": "string",
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          },
+          "description": {
+            "en": "normal or info (a message under way, normal service).",
+            "fr": "normal ou info (un message en cours, service normal).",
+            "de": "normal oder info (eine aktuelle Meldung, normaler Betrieb).",
+            "es": "normal o info (un aviso en curso, servicio normal)."
+          }
+        },
+        {
+          "key": "summary",
+          "type": "string",
+          "label": {
+            "en": "Summary",
+            "fr": "Résumé",
+            "de": "Zusammenfassung",
+            "es": "Resumen"
+          },
+          "description": {
+            "en": "A sentence ready to put in a message.",
+            "fr": "Une phrase prête à mettre dans un message.",
+            "de": "Ein Satz, bereit für eine Nachricht.",
+            "es": "Una frase lista para poner en un mensaje."
+          }
+        }
+      ]
+    },
+    {
+      "key": "traffic_message",
+      "label": {
+        "en": "HSL: new traffic message",
+        "fr": "HSL : nouveau message trafic",
+        "de": "HSL: neue Verkehrsmeldung",
+        "es": "HSL: nuevo aviso de tráfico"
+      },
+      "description": {
+        "en": "A new disruption message about a followed line or stop: a disruption of its lines, a notice of its platforms, an accessibility issue when followed (a disruption whose text changes fires again).",
+        "fr": "Un nouveau message de perturbation sur une ligne ou un arrêt suivi : une perturbation de ses lignes, une info sur ses quais, un problème d’accessibilité s’il est suivi (une perturbation dont le texte change se déclenche à nouveau).",
+        "de": "Eine neue Störungsmeldung zu einer verfolgten Linie oder Haltestelle: eine Störung ihrer Linien, ein Hinweis zu ihren Steigen, ein Problem der Barrierefreiheit, wenn verfolgt (eine Störung mit geändertem Text löst erneut aus).",
+        "es": "Un nuevo aviso de incidencia sobre una línea o parada seguida: una incidencia de sus líneas, un aviso de sus andenes, un problema de accesibilidad si se sigue (una incidencia cuyo texto cambia se dispara de nuevo)."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Line or stop",
+            "fr": "Ligne ou arrêt",
+            "de": "Linie oder Haltestelle",
+            "es": "Línea o parada"
+          },
+          "description": {
+            "en": "A line or stop device of the integration. Leave empty for any.",
+            "fr": "Un appareil ligne ou arrêt de l’intégration. Laissez vide pour n’importe lequel.",
+            "de": "Ein Linien- oder Haltestellen-Gerät der Integration. Leer lassen für jedes.",
+            "es": "Un dispositivo línea o parada de la integración. Déjalo vacío para cualquiera."
+          },
+          "required": false
+        },
+        {
+          "key": "kind",
+          "type": "multi_select",
+          "label": {
+            "en": "Kind",
+            "fr": "Type",
+            "de": "Art",
+            "es": "Tipo"
+          },
+          "description": {
+            "en": "Leave empty for every kind.",
+            "fr": "Laissez vide pour tous les types.",
+            "de": "Leer lassen für alle Arten.",
+            "es": "Déjalo vacío para todos los tipos."
+          },
+          "options": [
+            {
+              "value": "disruption",
+              "label": {
+                "en": "Disruption",
+                "fr": "Perturbation",
+                "de": "Störung",
+                "es": "Incidencia"
+              }
+            },
+            {
+              "value": "notice",
+              "label": {
+                "en": "Stop notice",
+                "fr": "Info à l’arrêt",
+                "de": "Haltestellenhinweis",
+                "es": "Aviso de parada"
+              }
+            },
+            {
+              "value": "accessibility",
+              "label": {
+                "en": "Accessibility",
+                "fr": "Accessibilité",
+                "de": "Barrierefreiheit",
+                "es": "Accesibilidad"
+              }
+            }
+          ],
+          "required": false
+        }
+      ],
+      "variables": [
+        {
+          "key": "subject_name",
+          "type": "string",
+          "label": {
+            "en": "Line or stop",
+            "fr": "Ligne ou arrêt",
+            "de": "Linie oder Haltestelle",
+            "es": "Línea o parada"
+          },
+          "description": {
+            "en": "\"Metro M1\", or the followed stop.",
+            "fr": "« Métro M1 », ou l’arrêt suivi.",
+            "de": "„Metro M1“ oder die verfolgte Haltestelle.",
+            "es": "«Metro M1», o la parada seguida."
+          }
+        },
+        {
+          "key": "lines",
+          "type": "string",
+          "label": {
+            "en": "Lines concerned",
+            "fr": "Lignes concernées",
+            "de": "Betroffene Linien",
+            "es": "Líneas afectadas"
+          },
+          "description": {
+            "en": "\"550, 4\", or \"the whole network\".",
+            "fr": "« 550, 4 », ou « tout le réseau ».",
+            "de": "„550, 4“ oder „das gesamte Netz“.",
+            "es": "«550, 4», o «toda la red»."
+          }
+        },
+        {
+          "key": "kind",
+          "type": "string",
+          "label": {
+            "en": "Kind (code)",
+            "fr": "Type (code)",
+            "de": "Art (Code)",
+            "es": "Tipo (código)"
+          },
+          "description": {
+            "en": "disruption, notice or accessibility.",
+            "fr": "disruption, notice ou accessibility.",
+            "de": "disruption, notice oder accessibility.",
+            "es": "disruption, notice o accessibility."
+          }
+        },
+        {
+          "key": "state",
+          "type": "string",
+          "label": {
+            "en": "Weight (code)",
+            "fr": "Gravité (code)",
+            "de": "Schwere (Code)",
+            "es": "Gravedad (código)"
+          },
+          "description": {
+            "en": "info, disrupted or major.",
+            "fr": "info, disrupted ou major.",
+            "de": "info, disrupted oder major.",
+            "es": "info, disrupted o major."
+          }
+        },
+        {
+          "key": "updated",
+          "type": "boolean",
+          "label": {
+            "en": "Update of a known message",
+            "fr": "Mise à jour d’un message connu",
+            "de": "Aktualisierung einer bekannten Meldung",
+            "es": "Actualización de un aviso conocido"
+          }
+        },
+        {
+          "key": "title",
+          "type": "string",
+          "label": {
+            "en": "Title of the message",
+            "fr": "Titre du message",
+            "de": "Titel der Meldung",
+            "es": "Título del mensaje"
+          },
+          "description": {
+            "en": "Its header, or the first sentence of its text.",
+            "fr": "Son titre, ou la première phrase de son texte.",
+            "de": "Ihr Titel oder der erste Satz ihres Textes.",
+            "es": "Su título, o la primera frase de su texto."
+          }
+        },
+        {
+          "key": "message",
+          "type": "string",
+          "label": {
+            "en": "Text of the message",
+            "fr": "Texte du message",
+            "de": "Text der Meldung",
+            "es": "Texto del mensaje"
+          }
+        },
+        {
+          "key": "start",
+          "type": "string",
+          "label": {
+            "en": "Start (DD/MM HH:MM)",
+            "fr": "Début (JJ/MM HH:MM)",
+            "de": "Beginn (TT/MM HH:MM)",
+            "es": "Inicio (DD/MM HH:MM)"
+          }
+        },
+        {
+          "key": "end",
+          "type": "string",
+          "label": {
+            "en": "End (DD/MM HH:MM)",
+            "fr": "Fin (JJ/MM HH:MM)",
+            "de": "Ende (TT/MM HH:MM)",
+            "es": "Fin (DD/MM HH:MM)"
+          }
+        },
+        {
+          "key": "summary",
+          "type": "string",
+          "label": {
+            "en": "Summary",
+            "fr": "Résumé",
+            "de": "Zusammenfassung",
+            "es": "Resumen"
+          },
+          "description": {
+            "en": "A sentence ready to put in a message.",
+            "fr": "Une phrase prête à mettre dans un message.",
+            "de": "Ein Satz, bereit für eine Nachricht.",
+            "es": "Una frase lista para poner en un mensaje."
+          }
+        }
+      ]
+    }
+  ],
+  "scene_actions": [
+    {
+      "key": "get_next_departures",
+      "label": {
+        "en": "HSL: next departures",
+        "fr": "HSL : prochains départs",
+        "de": "HSL: nächste Abfahrten",
+        "es": "HSL: próximas salidas"
+      },
+      "description": {
+        "en": "The next two passages of a stop and a sentence for a message.",
+        "fr": "Les deux prochains passages d’un arrêt et une phrase pour un message.",
+        "de": "Die nächsten zwei Abfahrten einer Haltestelle und ein Satz für eine Nachricht.",
+        "es": "Los dos próximos pasos de una parada y una frase para un mensaje."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "stop",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Stop",
+            "fr": "Arrêt",
+            "de": "Haltestelle",
+            "es": "Parada"
+          },
+          "description": {
+            "en": "A stop device of the integration. Leave empty for the first stop.",
+            "fr": "Un appareil arrêt de l’intégration. Laissez vide pour le premier arrêt.",
+            "de": "Ein Haltestellen-Gerät der Integration. Leer lassen für die erste Haltestelle.",
+            "es": "Un dispositivo parada de la integración. Déjalo vacío para la primera parada."
+          },
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "key": "stop_name",
+          "type": "string",
+          "label": {
+            "en": "Stop",
+            "fr": "Arrêt",
+            "de": "Haltestelle",
+            "es": "Parada"
+          }
+        },
+        {
+          "key": "found",
+          "type": "boolean",
+          "label": {
+            "en": "Departure found",
+            "fr": "Départ trouvé",
+            "de": "Abfahrt gefunden",
+            "es": "Salida encontrada"
+          }
+        },
+        {
+          "key": "line",
+          "type": "string",
+          "label": {
+            "en": "Line",
+            "fr": "Ligne",
+            "de": "Linie",
+            "es": "Línea"
+          }
+        },
+        {
+          "key": "destination",
+          "type": "string",
+          "label": {
+            "en": "Destination",
+            "fr": "Destination",
+            "de": "Ziel",
+            "es": "Destino"
+          }
+        },
+        {
+          "key": "minutes",
+          "type": "number",
+          "label": {
+            "en": "Wait (min, -1 if none)",
+            "fr": "Attente (min, -1 si aucun)",
+            "de": "Wartezeit (Min., -1 wenn keine)",
+            "es": "Espera (min, -1 si no hay)"
+          }
+        },
+        {
+          "key": "time",
+          "type": "string",
+          "label": {
+            "en": "Expected time (HH:MM)",
+            "fr": "Heure estimée (HH:MM)",
+            "de": "Erwartete Zeit (HH:MM)",
+            "es": "Hora estimada (HH:MM)"
+          }
+        },
+        {
+          "key": "realtime",
+          "type": "boolean",
+          "label": {
+            "en": "Followed in real time",
+            "fr": "Suivi en temps réel",
+            "de": "In Echtzeit verfolgt",
+            "es": "Seguido en tiempo real"
+          }
+        },
+        {
+          "key": "delay",
+          "type": "number",
+          "label": {
+            "en": "Delay (min)",
+            "fr": "Retard (min)",
+            "de": "Verspätung (Min.)",
+            "es": "Retraso (min)"
+          }
+        },
+        {
+          "key": "following_minutes",
+          "type": "number",
+          "label": {
+            "en": "Wait for the following one (min)",
+            "fr": "Attente du suivant (min)",
+            "de": "Wartezeit der folgenden (Min.)",
+            "es": "Espera del siguiente (min)"
+          }
+        },
+        {
+          "key": "summary",
+          "type": "string",
+          "label": {
+            "en": "Summary",
+            "fr": "Résumé",
+            "de": "Zusammenfassung",
+            "es": "Resumen"
+          },
+          "description": {
+            "en": "A sentence ready to put in a message.",
+            "fr": "Une phrase prête à mettre dans un message.",
+            "de": "Ein Satz, der direkt in eine Nachricht passt.",
+            "es": "Una frase lista para poner en un mensaje."
+          }
+        }
+      ]
+    },
+    {
+      "key": "get_line_traffic",
+      "label": {
+        "en": "HSL: traffic of a line",
+        "fr": "HSL : trafic d’une ligne",
+        "de": "HSL: Verkehrslage einer Linie",
+        "es": "HSL: tráfico de una línea"
+      },
+      "description": {
+        "en": "The state of a line, its latest message and a sentence for a message.",
+        "fr": "L’état d’une ligne, son dernier message et une phrase pour un message.",
+        "de": "Der Zustand einer Linie, ihre letzte Meldung und ein Satz für eine Nachricht.",
+        "es": "El estado de una línea, su último mensaje y una frase para un mensaje."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "line",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Line",
+            "fr": "Ligne",
+            "de": "Linie",
+            "es": "Línea"
+          },
+          "description": {
+            "en": "A line device of the integration. Leave empty for the line typed below, or the first line.",
+            "fr": "Un appareil ligne de l’intégration. Laissez vide pour la ligne saisie ci-dessous, ou la première ligne.",
+            "de": "Ein Linien-Gerät der Integration. Leer lassen für die unten eingegebene Linie oder die erste Linie.",
+            "es": "Un dispositivo línea de la integración. Déjalo vacío para la línea escrita abajo, o la primera línea."
+          },
+          "required": false
+        },
+        {
+          "key": "line_name",
+          "type": "string",
+          "label": {
+            "en": "Other line",
+            "fr": "Autre ligne",
+            "de": "Andere Linie",
+            "es": "Otra línea"
+          },
+          "description": {
+            "en": "A line that is not followed, by its name.",
+            "fr": "Une ligne non suivie, par son nom.",
+            "de": "Eine nicht verfolgte Linie, nach ihrem Namen.",
+            "es": "Una línea no seguida, por su nombre."
+          },
+          "placeholder": {
+            "en": "M2",
+            "fr": "M2",
+            "de": "M2",
+            "es": "M2"
+          },
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "key": "line_name",
+          "type": "string",
+          "label": {
+            "en": "Line",
+            "fr": "Ligne",
+            "de": "Linie",
+            "es": "Línea"
+          }
+        },
+        {
+          "key": "state",
+          "type": "string",
+          "label": {
+            "en": "State (code)",
+            "fr": "État (code)",
+            "de": "Zustand (Code)",
+            "es": "Estado (código)"
+          },
+          "description": {
+            "en": "normal, info, disrupted, major or unknown.",
+            "fr": "normal, info, disrupted, major ou unknown.",
+            "de": "normal, info, disrupted, major oder unknown.",
+            "es": "normal, info, disrupted, major o unknown."
+          }
+        },
+        {
+          "key": "state_label",
+          "type": "string",
+          "label": {
+            "en": "State",
+            "fr": "État",
+            "de": "Zustand",
+            "es": "Estado"
+          }
+        },
+        {
+          "key": "disrupted",
+          "type": "boolean",
+          "label": {
+            "en": "Disrupted",
+            "fr": "Perturbée",
+            "de": "Gestört",
+            "es": "Alterada"
+          }
+        },
+        {
+          "key": "message_count",
+          "type": "number",
+          "label": {
+            "en": "Traffic messages under way",
+            "fr": "Infos trafic en cours",
+            "de": "Aktuelle Verkehrsmeldungen",
+            "es": "Avisos de tráfico en curso"
+          }
+        },
+        {
+          "key": "title",
+          "type": "string",
+          "label": {
+            "en": "Title of the latest message",
+            "fr": "Titre du dernier message",
+            "de": "Titel der letzten Meldung",
+            "es": "Título del último mensaje"
+          }
+        },
+        {
+          "key": "message",
+          "type": "string",
+          "label": {
+            "en": "Text of the latest message",
+            "fr": "Texte du dernier message",
+            "de": "Text der letzten Meldung",
+            "es": "Texto del último mensaje"
+          }
+        },
+        {
+          "key": "summary",
+          "type": "string",
+          "label": {
+            "en": "Summary",
+            "fr": "Résumé",
+            "de": "Zusammenfassung",
+            "es": "Resumen"
+          },
+          "description": {
+            "en": "A sentence ready to put in a message.",
+            "fr": "Une phrase prête à mettre dans un message.",
+            "de": "Ein Satz, der direkt in eine Nachricht passt.",
+            "es": "Una frase lista para poner en un mensaje."
+          }
+        }
+      ]
+    }
+  ]
+}

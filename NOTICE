@@ -1,0 +1,23 @@
+Gladys HSL Helsinki integration
+Copyright 2026 William Deren
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The departures, the disruption messages, the stops and the lines come from the
+Digitransit routing API, https://digitransit.fi/en/developers/ (registered use
+with a subscription key, https://portal-api.digitransit.fi). Digitransit is
+provided by Helsinki Region Transport (HSL), Fintraffic and Waltti Solutions
+Oy. Its data is licensed under the Creative Commons Attribution 4.0
+International licence (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+Data: © Digitransit. The widgets show the source and the time of each reading.
+
+The test fixture test/fixtures/digitransit-schema.graphql is an extract of the
+GraphQL schema of OpenTripPlanner as deployed by HSL
+(https://github.com/HSLdevcom/OpenTripPlanner, branch v2), kept only to check
+the queries of the integration offline. The answers of the API used by the
+tests are built from that schema and the examples of the Digitransit
+documentation; they were not recorded from the real API.
+
+This community integration is not affiliated with, endorsed or sponsored by
+Helsinki Region Transport (HSL), Fintraffic, Waltti Solutions Oy or the
+Digitransit team.

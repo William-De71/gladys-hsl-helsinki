@@ -1,0 +1,636 @@
+{
+  "version": "0.1.0",
+  "devices": {
+    "stationWithLine": {
+      "external_id": "ext:hsl-helsinki:stop:hsl-1000201_m1_vuosaari",
+      "should_poll": false,
+      "params": ["HSL_STOP", "HSL_LINE", "HSL_DIRECTION"],
+      "features": [
+        {
+          "external_id": "ext:hsl-helsinki:stop:hsl-1000201_m1_vuosaari:next",
+          "category": "text",
+          "type": "text",
+          "min": 0,
+          "max": 0,
+          "read_only": true,
+          "has_feedback": false
+        },
+        {
+          "external_id": "ext:hsl-helsinki:stop:hsl-1000201_m1_vuosaari:wait",
+          "category": "duration",
+          "type": "integer",
+          "unit": "minutes",
+          "min": 0,
+          "max": 180,
+          "read_only": true,
+          "has_feedback": false
+        },
+        {
+          "external_id": "ext:hsl-helsinki:stop:hsl-1000201_m1_vuosaari:following",
+          "category": "duration",
+          "type": "integer",
+          "unit": "minutes",
+          "min": 0,
+          "max": 180,
+          "read_only": true,
+          "has_feedback": false
+        },
+        {
+          "external_id": "ext:hsl-helsinki:stop:hsl-1000201_m1_vuosaari:delay",
+          "category": "duration",
+          "type": "integer",
+          "unit": "minutes",
+          "min": 0,
+          "max": 180,
+          "read_only": true,
+          "has_feedback": false
+        },
+        {
+          "external_id": "ext:hsl-helsinki:stop:hsl-1000201_m1_vuosaari:messages",
+          "category": "counter-sensor",
+          "type": "integer",
+          "min": 0,
+          "max": 20,
+          "read_only": true,
+          "has_feedback": false
+        }
+      ]
+    },
+    "twoStops": {
+      "external_id": "ext:hsl-helsinki:stop:hsl-1130446_hsl-1130447",
+      "should_poll": false,
+      "params": ["HSL_STOP", "HSL_STOP_CODE"],
+      "features": [
+        {
+          "external_id": "ext:hsl-helsinki:stop:hsl-1130446_hsl-1130447:next",
+          "category": "text",
+          "type": "text",
+          "min": 0,
+          "max": 0,
+          "read_only": true,
+          "has_feedback": false
+        },
+        {
+          "external_id": "ext:hsl-helsinki:stop:hsl-1130446_hsl-1130447:wait",
+          "category": "duration",
+          "type": "integer",
+          "unit": "minutes",
+          "min": 0,
+          "max": 180,
+          "read_only": true,
+          "has_feedback": false
+        },
+        {
+          "external_id": "ext:hsl-helsinki:stop:hsl-1130446_hsl-1130447:following",
+          "category": "duration",
+          "type": "integer",
+          "unit": "minutes",
+          "min": 0,
+          "max": 180,
+          "read_only": true,
+          "has_feedback": false
+        },
+        {
+          "external_id": "ext:hsl-helsinki:stop:hsl-1130446_hsl-1130447:delay",
+          "category": "duration",
+          "type": "integer",
+          "unit": "minutes",
+          "min": 0,
+          "max": 180,
+          "read_only": true,
+          "has_feedback": false
+        },
+        {
+          "external_id": "ext:hsl-helsinki:stop:hsl-1130446_hsl-1130447:messages",
+          "category": "counter-sensor",
+          "type": "integer",
+          "min": 0,
+          "max": 20,
+          "read_only": true,
+          "has_feedback": false
+        }
+      ]
+    },
+    "oneStop": {
+      "external_id": "ext:hsl-helsinki:stop:hsl-1453601_550",
+      "should_poll": false,
+      "params": ["HSL_STOP", "HSL_LINE"],
+      "features": [
+        {
+          "external_id": "ext:hsl-helsinki:stop:hsl-1453601_550:next",
+          "category": "text",
+          "type": "text",
+          "min": 0,
+          "max": 0,
+          "read_only": true,
+          "has_feedback": false
+        },
+        {
+          "external_id": "ext:hsl-helsinki:stop:hsl-1453601_550:wait",
+          "category": "duration",
+          "type": "integer",
+          "unit": "minutes",
+          "min": 0,
+          "max": 180,
+          "read_only": true,
+          "has_feedback": false
+        },
+        {
+          "external_id": "ext:hsl-helsinki:stop:hsl-1453601_550:following",
+          "category": "duration",
+          "type": "integer",
+          "unit": "minutes",
+          "min": 0,
+          "max": 180,
+          "read_only": true,
+          "has_feedback": false
+        },
+        {
+          "external_id": "ext:hsl-helsinki:stop:hsl-1453601_550:delay",
+          "category": "duration",
+          "type": "integer",
+          "unit": "minutes",
+          "min": 0,
+          "max": 180,
+          "read_only": true,
+          "has_feedback": false
+        },
+        {
+          "external_id": "ext:hsl-helsinki:stop:hsl-1453601_550:messages",
+          "category": "counter-sensor",
+          "type": "integer",
+          "min": 0,
+          "max": 20,
+          "read_only": true,
+          "has_feedback": false
+        }
+      ]
+    },
+    "metro": {
+      "external_id": "ext:hsl-helsinki:line:m1",
+      "should_poll": false,
+      "params": ["HSL_LINE", "HSL_ROUTE"],
+      "features": [
+        {
+          "external_id": "ext:hsl-helsinki:line:m1:status",
+          "category": "text",
+          "type": "text",
+          "min": 0,
+          "max": 0,
+          "read_only": true,
+          "has_feedback": false
+        },
+        {
+          "external_id": "ext:hsl-helsinki:line:m1:messages",
+          "category": "counter-sensor",
+          "type": "integer",
+          "min": 0,
+          "max": 20,
+          "read_only": true,
+          "has_feedback": false
+        }
+      ]
+    },
+    "tram": {
+      "external_id": "ext:hsl-helsinki:line:4",
+      "should_poll": false,
+      "params": ["HSL_LINE"],
+      "features": [
+        {
+          "external_id": "ext:hsl-helsinki:line:4:status",
+          "category": "text",
+          "type": "text",
+          "min": 0,
+          "max": 0,
+          "read_only": true,
+          "has_feedback": false
+        },
+        {
+          "external_id": "ext:hsl-helsinki:line:4:messages",
+          "category": "counter-sensor",
+          "type": "integer",
+          "min": 0,
+          "max": 20,
+          "read_only": true,
+          "has_feedback": false
+        }
+      ]
+    },
+    "bus": {
+      "external_id": "ext:hsl-helsinki:line:550",
+      "should_poll": false,
+      "params": ["HSL_LINE"],
+      "features": [
+        {
+          "external_id": "ext:hsl-helsinki:line:550:status",
+          "category": "text",
+          "type": "text",
+          "min": 0,
+          "max": 0,
+          "read_only": true,
+          "has_feedback": false
+        },
+        {
+          "external_id": "ext:hsl-helsinki:line:550:messages",
+          "category": "counter-sensor",
+          "type": "integer",
+          "min": 0,
+          "max": 20,
+          "read_only": true,
+          "has_feedback": false
+        }
+      ]
+    }
+  },
+  "manifest": {
+    "actions": [
+      "test_connection",
+      "search_stop",
+      "add_stop",
+      "remove_stop",
+      "list_stops",
+      "diagnostic"
+    ],
+    "config_schema": [
+      {
+        "key": "intro",
+        "type": "section"
+      },
+      {
+        "key": "api_key",
+        "type": "secret"
+      },
+      {
+        "key": "region",
+        "type": "select"
+      },
+      {
+        "key": "data_language",
+        "type": "select"
+      },
+      {
+        "key": "stop_1_section",
+        "type": "section"
+      },
+      {
+        "key": "stop_1",
+        "type": "string"
+      },
+      {
+        "key": "stop_1_line",
+        "type": "string"
+      },
+      {
+        "key": "stop_1_direction",
+        "type": "string"
+      },
+      {
+        "key": "stop_2_section",
+        "type": "section"
+      },
+      {
+        "key": "stop_2",
+        "type": "string"
+      },
+      {
+        "key": "stop_2_line",
+        "type": "string"
+      },
+      {
+        "key": "stop_2_direction",
+        "type": "string"
+      },
+      {
+        "key": "stop_3_section",
+        "type": "section"
+      },
+      {
+        "key": "stop_3",
+        "type": "string"
+      },
+      {
+        "key": "stop_3_line",
+        "type": "string"
+      },
+      {
+        "key": "stop_3_direction",
+        "type": "string"
+      },
+      {
+        "key": "lines_section",
+        "type": "section"
+      },
+      {
+        "key": "lines",
+        "type": "string"
+      },
+      {
+        "key": "accessibility",
+        "type": "boolean"
+      },
+      {
+        "key": "options_section",
+        "type": "section"
+      },
+      {
+        "key": "interval",
+        "type": "select"
+      },
+      {
+        "key": "language",
+        "type": "select"
+      }
+    ],
+    "scene_triggers": [
+      {
+        "key": "departure_soon",
+        "fields": [
+          {
+            "key": "stop",
+            "options": []
+          },
+          {
+            "key": "minutes",
+            "options": ["2", "3", "5", "10", "15", "20"]
+          }
+        ],
+        "variables": [
+          {
+            "key": "stop_name",
+            "type": "string"
+          },
+          {
+            "key": "line",
+            "type": "string"
+          },
+          {
+            "key": "destination",
+            "type": "string"
+          },
+          {
+            "key": "time",
+            "type": "string"
+          },
+          {
+            "key": "realtime",
+            "type": "boolean"
+          },
+          {
+            "key": "delay",
+            "type": "number"
+          },
+          {
+            "key": "summary",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "key": "departure_cancelled",
+        "fields": [
+          {
+            "key": "stop",
+            "options": []
+          }
+        ],
+        "variables": [
+          {
+            "key": "stop_name",
+            "type": "string"
+          },
+          {
+            "key": "line",
+            "type": "string"
+          },
+          {
+            "key": "destination",
+            "type": "string"
+          },
+          {
+            "key": "time",
+            "type": "string"
+          },
+          {
+            "key": "summary",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "key": "line_disrupted",
+        "fields": [
+          {
+            "key": "line",
+            "options": []
+          }
+        ],
+        "variables": [
+          {
+            "key": "line_name",
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "type": "string"
+          },
+          {
+            "key": "start",
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "type": "string"
+          },
+          {
+            "key": "summary",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "key": "line_restored",
+        "fields": [
+          {
+            "key": "line",
+            "options": []
+          }
+        ],
+        "variables": [
+          {
+            "key": "line_name",
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "type": "string"
+          },
+          {
+            "key": "summary",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "key": "traffic_message",
+        "fields": [
+          {
+            "key": "device",
+            "options": []
+          },
+          {
+            "key": "kind",
+            "options": ["disruption", "notice", "accessibility"]
+          }
+        ],
+        "variables": [
+          {
+            "key": "subject_name",
+            "type": "string"
+          },
+          {
+            "key": "lines",
+            "type": "string"
+          },
+          {
+            "key": "kind",
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "type": "string"
+          },
+          {
+            "key": "updated",
+            "type": "boolean"
+          },
+          {
+            "key": "title",
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "type": "string"
+          },
+          {
+            "key": "start",
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "type": "string"
+          },
+          {
+            "key": "summary",
+            "type": "string"
+          }
+        ]
+      }
+    ],
+    "scene_actions": [
+      {
+        "key": "get_next_departures",
+        "fields": ["stop"],
+        "outputs": [
+          {
+            "key": "stop_name",
+            "type": "string"
+          },
+          {
+            "key": "found",
+            "type": "boolean"
+          },
+          {
+            "key": "line",
+            "type": "string"
+          },
+          {
+            "key": "destination",
+            "type": "string"
+          },
+          {
+            "key": "minutes",
+            "type": "number"
+          },
+          {
+            "key": "time",
+            "type": "string"
+          },
+          {
+            "key": "realtime",
+            "type": "boolean"
+          },
+          {
+            "key": "delay",
+            "type": "number"
+          },
+          {
+            "key": "following_minutes",
+            "type": "number"
+          },
+          {
+            "key": "summary",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "key": "get_line_traffic",
+        "fields": ["line", "line_name"],
+        "outputs": [
+          {
+            "key": "line_name",
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "type": "string"
+          },
+          {
+            "key": "state_label",
+            "type": "string"
+          },
+          {
+            "key": "disrupted",
+            "type": "boolean"
+          },
+          {
+            "key": "message_count",
+            "type": "number"
+          },
+          {
+            "key": "title",
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "type": "string"
+          },
+          {
+            "key": "summary",
+            "type": "string"
+          }
+        ]
+      }
+    ],
+    "widgets": [
+      {
+        "key": "departures",
+        "settings": ["stop", "stops", "stop_name", "line", "count"],
+        "options": {}
+      },
+      {
+        "key": "traffic",
+        "settings": ["lines"],
+        "options": {}
+      }
+    ]
+  }
+}
